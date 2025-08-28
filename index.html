@@ -4,65 +4,69 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Visualizador de PDF Online</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Noto+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<style>
+body { font-family: Arial; background:#f4f4f9; text-align:center; }
+header { background:#4a90e2; color:white; padding:1rem; font-size:1.5rem; }
+.gallery { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; padding:2rem; }
+.page-container { text-align:center; }
+canvas { border-radius:12px; box-shadow:0 4px 8px rgba(0,0,0,0.2); }
+.download-btn { margin-top:0.5rem; padding:0.5rem 1rem; background:#4a90e2; color:white; border:none; border-radius:8px; cursor:pointer; }
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.12.313/pdf.min.js"></script>
 </head>
 <body>
 <header>Visualizador de PDF Online</header>
-
-<div class="upload-container">
-    <input type="file" id="pdf-upload" accept=".pdf">
-</div>
-
+<input type="file" id="pdf-upload" accept=".pdf"><br>
 <div class="gallery" id="gallery"></div>
 
 <script>
 const upload = document.getElementById("pdf-upload");
 const gallery = document.getElementById("gallery");
 
-upload.addEventListener("change", (e) => {
+upload.addEventListener("change", (e)=>{
     const file = e.target.files[0];
-    if(file.type !== "application/pdf") return alert("Por favor envie um PDF.");
+    if(!file || file.type!=="application/pdf"){ alert("Por favor envie um PDF."); return; }
 
-    const fileReader = new FileReader();
-    fileReader.onload = function() {
+    const reader = new FileReader();
+    reader.onload = function() {
         const typedArray = new Uint8Array(this.result);
-        pdfjsLib.getDocument(typedArray).promise.then(pdf => {
-            gallery.innerHTML = "";
-            for(let i=1; i<=pdf.numPages; i++){
-                pdf.getPage(i).then(page => {
-                    const viewport = page.getViewport({scale:2});
-                    const canvas = document.createElement("canvas");
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-                    page.render({canvasContext: canvas.getContext("2d"), viewport: viewport});
+        pdfjsLib.getDocument(typedArray).promise.then(pdf=>{
+            gallery.innerHTML="";
+            // renderiza cada página
+            const renderPage = async (num)=>{
+                const page = await pdf.getPage(num);
+                const viewport = page.getViewport({scale:2});
+                const canvas = document.createElement("canvas");
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({canvasContext:canvas.getContext("2d"), viewport:viewport}).promise;
 
-                    // Container da imagem + botão
-                    const container = document.createElement("div");
-                    container.classList.add("page-container");
-                    container.appendChild(canvas);
+                const container = document.createElement("div");
+                container.className = "page-container";
+                container.appendChild(canvas);
 
-                    const btn = document.createElement("button");
-                    btn.innerText = "Baixar Página";
-                    btn.classList.add("download-btn");
-                    btn.onclick = () => {
-                        canvas.toBlob(blob => {
-                            const link = document.createElement("a");
-                            link.href = URL.createObjectURL(blob);
-                            link.download = `pagina_${i}.png`;
-                            link.click();
-                        }, "image/png");
-                    };
-                    container.appendChild(btn);
-                    gallery.appendChild(container);
-                });
+                const btn = document.createElement("button");
+                btn.innerText = "Baixar Página";
+                btn.className = "download-btn";
+                btn.onclick = ()=>{
+                    canvas.toBlob(blob=>{
+                        const link=document.createElement("a");
+                        link.href=URL.createObjectURL(blob);
+                        link.download=`pagina_${num}.png`;
+                        link.click();
+                    },"image/png");
+                };
+                container.appendChild(btn);
+                gallery.appendChild(container);
+            };
+
+            for(let i=1;i<=pdf.numPages;i++){
+                renderPage(i);
             }
-        });
+        }).catch(err=>{ alert("Erro ao processar PDF: "+err); });
     };
-    fileReader.readAsArrayBuffer(file);
+    reader.readAsArrayBuffer(file);
 });
 </script>
 </body>
 </html>
-
