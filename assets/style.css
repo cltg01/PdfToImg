@@ -1,0 +1,51 @@
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    background: #f4f4f9;
+    color: #333;
+}
+header {
+    text-align: center;
+    padding: 2rem;
+    background-color: #4a90e2;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.upload-container {
+    text-align: center;
+    margin: 2rem;
+}
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+}
+.page-container {
+    text-align: center;
+}
+canvas {
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+canvas:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+}
+.download-btn {
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    background-color: #4a90e2;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.download-btn:hover {
+    background-color: #357ABD;
+}
